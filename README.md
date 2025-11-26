@@ -1,78 +1,84 @@
-# 🌊 Tsunami Early Warning System (TEWS) based on ESP32
+# 🌊 Tsunami Early Warning System (TEWS) - IoT Project
 
-![Platform](https://img.shields.io/badge/Platform-ESP32-blue) ![IoT](https://img.shields.io/badge/IoT-Blynk%20%7C%20ThingSpeak-green) ![Language](https://img.shields.io/badge/Language-C%2B%2B%20%2F%20Arduino-orange) ![License](https://img.shields.io/badge/License-Academic-grey)
+![Platform](https://img.shields.io/badge/Platform-ESP32-blue?style=for-the-badge&logo=espressif&logoColor=white) ![IoT](https://img.shields.io/badge/IoT-Blynk_%7C_ThingSpeak-2E8B57?style=for-the-badge) ![Language](https://img.shields.io/badge/Language-C%2B%2B_(Arduino)-00599C?style=for-the-badge&logo=c%2B%2B&logoColor=white) ![Status](https://img.shields.io/badge/Status-Undergraduate_Thesis-red?style=for-the-badge)
 
-## 📖 Deskripsi Proyek (Overview)
+## 📖 Overview
 
-Repositori ini berisi *source code* firmware untuk **Sistem Peringatan Dini Tsunami** berbasis *Internet of Things* (IoT). Proyek ini dikembangkan sebagai bagian dari **Skripsi/Tugas Akhir**.
+Welcome to the repository for my **Undergraduate Thesis (Skripsi)** project.
 
-Sistem ini dirancang untuk mendeteksi potensi bahaya berdasarkan anomali suara (akustik) lingkungan dan memonitor status daya sistem secara *real-time*. Dilengkapi dengan fitur **konektivitas ganda (WiFi Failover)** untuk memastikan pengiriman data tetap berjalan meskipun satu jaringan terputus.
+This system is a prototype of a **Tsunami Early Warning System (TEWS)** based on the **ESP32** microcontroller. It is designed to detect potential hazards through acoustic anomalies (sound levels) and monitor the device's power reliability in real-time.
 
-### 🎯 Tujuan Utama
-1.  **Deteksi Dini:** Menggunakan sensor suara untuk mendeteksi level kebisingan (dB) yang tidak wajar (indikasi gemuruh gelombang).
-2.  **Power Management:** Memonitor tegangan Baterai dan Sumber DC Utama.
-3.  **Data Logging:** Mencatat data historis ke **ThingSpeak**.
-4.  **Remote Monitoring:** Kontrol dan notifikasi via **Blynk IoT**.
+The system features a robust **Dual-WiFi Failover** mechanism, ensuring that data logging to **ThingSpeak** and alerts to **Blynk** continue even if the primary network fails.
 
-## 🛠️ Arsitektur Perangkat Keras (Hardware)
+## ⚙️ Key Features
 
-Sistem ini menggunakan mikrokontroler **ESP32** sebagai otak pemrosesan utama.
-
-| Komponen | Tipe/Model | Fungsi | Pin ESP32 |
-| :--- | :--- | :--- | :--- |
-| **Microcontroller** | ESP32 DevKit V1 | Pusat kontrol & WiFi | - |
-| **Sound Sensor** | MAX4466 | Mendeteksi level suara (dB) | GPIO 34 (ADC) |
-| **Voltage Sensor 1** | Voltage Divider | Monitor Tegangan Baterai | GPIO 35 (ADC) |
-| **Voltage Sensor 2** | Voltage Divider | Monitor Tegangan DC | GPIO 32 (ADC) |
-| **Actuator** | Relay Module | Sirine / Alarm Peringatan | GPIO 23 |
-
-## ✨ Fitur Unggulan (Key Features)
-
-* **📡 WiFi Redundancy (Failover):** Sistem otomatis beralih ke SSID cadangan (*Backup*) jika koneksi utama terputus.
-* **🔊 Acoustic Trigger:** Sirine otomatis menyala (Relay ON) jika intensitas suara melebihi **80 dB**.
-* **🔋 Smart Power Monitoring:** Notifikasi otomatis ke HP jika tegangan baterai *drop* di bawah 12.0V.
+* **📡 Dual-Network Redundancy:** Automatically switches between Primary and Backup WiFi SSIDs to maintain connectivity.
+* **🔊 Acoustic Trigger:** Detects high-decibel anomalies (>80dB) using the MAX4466 sensor to trigger early warnings.
+* **🔋 Power Monitoring:** Real-time voltage tracking for both the Main DC Source and Backup Battery.
 * **☁️ Cloud Integration:**
-    * **Blynk:** Dashboard real-time, grafik tegangan, dan tombol manual sirine.
-    * **ThingSpeak:** Penyimpanan log data jangka panjang (Time-series data).
-* **⚠️ Push Notifications:** Mengirim peringatan saat bahaya terdeteksi, baterai lemah, atau perpindahan jaringan WiFi.
+    * **Blynk IoT:** For real-time dashboard monitoring and manual control.
+    * **ThingSpeak:** For long-term data logging and analysis.
 
-## 📊 Dashboard & Visualisasi
+## 🛠️ Hardware Specifications
 
-Sistem terhubung ke Blynk dengan Virtual Pin berikut:
+The system is built using the following components:
 
-* **V0:** Kontrol Relay (Manual Switch)
-* **V1:** Grafik Tegangan DC
-* **V2:** Grafik Tegangan Baterai
-* **V3:** Grafik Level Suara (dB)
-* **V4:** Indikator LED Bahaya (High dB)
-* **V5:** Kekuatan Sinyal WiFi
-* **V6:** Status Koneksi (Online/Offline)
-* **V8:** SuperChart Data Feed
-* **V9:** Label Status Baterai (Normal/Low/Full)
+| Component | Model | Function |
+| :--- | :--- | :--- |
+| **Microcontroller** | ESP32 DevKit V1 | Main Processing Unit & WiFi |
+| **Sound Sensor** | MAX4466 | Acoustic/Noise Level Detection |
+| **Voltage Sensor** | Resistor Divider | Battery & DC Source Monitoring |
+| **Actuator** | 5V Relay Module | Siren/Alarm Trigger |
 
-## 🚀 Instalasi & Konfigurasi
+## 🔌 Pin Configuration (Wiring)
 
-### 1. Persiapan Library
-Pastikan library berikut terinstall di Arduino IDE:
-* `Blynk` (by Volodymyr Shymanskyy)
-* `WiFi` (Built-in ESP32)
-* `HTTPClient` (Built-in ESP32)
-* `NTPClient` (by Fabrice Weinberg)
+Mapping of ESP32 GPIO pins to the hardware components:
 
-### 2. Konfigurasi Kredensial
-Buka file `.ino` dan sesuaikan bagian berikut dengan kredensial Anda:
+| Component | ESP32 Pin | Mode |
+| :--- | :--- | :--- |
+| **Relay (Siren)** | `GPIO 23` | OUTPUT |
+| **Sound Sensor (Mic)** | `GPIO 34` | ANALOG INPUT (ADC) |
+| **Battery Voltage** | `GPIO 35` | ANALOG INPUT (ADC) |
+| **DC Source Voltage** | `GPIO 32` | ANALOG INPUT (ADC) |
 
-```cpp
-// Konfigurasi Blynk
-#define BLYNK_TEMPLATE_ID "TMPL6XXXXXX"
-#define BLYNK_TEMPLATE_NAME "ESP32 Tsunami Early Warning System"
-#define BLYNK_AUTH_TOKEN "Masukan_Token_Blynk_Disini"
+## 🚀 Getting Started
 
-// Konfigurasi WiFi (Utama & Backup)
-char ssid1[] = "NamaWiFiUtama";
-char pass1[] = "PasswordUtama";
-char ssid2[] = "NamaWiFiBackup";
-char pass2[] = "PasswordBackup";
+To flash this firmware to your ESP32:
 
-// Konfigurasi ThingSpeak
-String writeAPIKey = "API_KEY_THINGSPEAK_ANDA";
+1.  **Clone the repository:**
+    ```bash
+    git clone [https://github.com/Thimothy25/Tsunami-EWS-Project.git](https://github.com/Thimothy25/Tsunami-EWS-Project.git)
+    cd Tsunami-EWS-Project
+    ```
+
+2.  **Install Libraries (Arduino IDE):**
+    Ensure you have the following libraries installed via Library Manager:
+    * `Blynk` by Volodymyr Shymanskyy
+    * `NTPClient` by Fabrice Weinberg
+    * `ESP32` Board Definition
+
+3.  **Configure Credentials:**
+    Open the `.ino` file and update the following lines with your details:
+
+    ```cpp
+    // WiFi Credentials
+    char ssid1[] = "Your_Primary_WiFi";
+    char ssid2[] = "Your_Backup_WiFi";
+
+    // IoT Tokens
+    #define BLYNK_AUTH_TOKEN "Your_Blynk_Token"
+    String writeAPIKey = "Your_ThingSpeak_API_Key";
+    ```
+
+4.  **Upload:**
+    Connect your ESP32 via USB and click **Upload**.
+
+## 📊 Dashboard Preview
+
+<img width="440" height="978" alt="image" src="https://github.com/user-attachments/assets/58492a1f-33ab-403a-becd-9b6dbafcfc07" />
+
+
+## 📄 License & Academic Note
+
+This project was developed as a final year project (Skripsi).
+Feel free to use it for educational purposes or reference.
